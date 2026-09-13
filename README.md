@@ -58,7 +58,7 @@ This project analyzes 1,000 synthetic retail orders to uncover sales trends, pro
 - **Corporate customers** placed the highest-value orders on average (**₹14,145/order**)
 - **Sales Amount and Cost Price** are strongly correlated (**0.98**), as expected in a cost-plus pricing model
 - Only **19.3%** of orders triggered an auto-reorder alert, indicating healthy stock levels for most of the catalog
-
+🔗 **[Live Interactive Dashboard](https://abulhasan442.github.io/superstore-eda-auto-order/superstore_dashboard.html)**
 ---
 
 ## 🤖 Auto-Order System
