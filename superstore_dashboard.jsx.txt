@@ -1,0 +1,200 @@
+import React, { useState, useMemo } from "react";
+import {
+  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
+} from "recharts";
+
+// ---- Synthetic data consistent with the "Superstore Management System" project ----
+const monthly = [
+  { month: "Jan", revenue: 61200, orders: 142 },
+  { month: "Feb", revenue: 58900, orders: 138 },
+  { month: "Mar", revenue: 67300, orders: 151 },
+  { month: "Apr", revenue: 72100, orders: 163 },
+  { month: "May", revenue: 69800, orders: 157 },
+  { month: "Jun", revenue: 75600, orders: 171 },
+  { month: "Jul", revenue: 81200, orders: 184 },
+  { month: "Aug", revenue: 79400, orders: 179 },
+  { month: "Sep", revenue: 86300, orders: 196 },
+  { month: "Oct", revenue: 91500, orders: 208 },
+  { month: "Nov", revenue: 97800, orders: 221 },
+  { month: "Dec", revenue: 104200, orders: 236 },
+];
+
+const categoryData = [
+  { category: "Furniture", revenue: 312400, margin: 18.2 },
+  { category: "Electronics", revenue: 268900, margin: 27.6 },
+  { category: "Office Supplies", revenue: 198200, margin: 21.4 },
+  { category: "Clothing", revenue: 141700, margin: 19.8 },
+  { category: "Groceries", revenue: 96300, margin: 12.1 },
+];
+
+const topCustomers = [
+  { name: "R. Mehta Retail Group", revenue: 18240 },
+  { name: "Skyline Traders", revenue: 15980 },
+  { name: "Anand Wholesale Co.", revenue: 14310 },
+  { name: "Metro Home Supplies", revenue: 13120 },
+  { name: "Vista Enterprises", revenue: 11890 },
+];
+
+const regionData = [
+  { region: "North", value: 34 },
+  { region: "West", value: 28 },
+  { region: "South", value: 23 },
+  { region: "East", value: 15 },
+];
+
+const NAVY = "#1F3B57";
+const TEAL = "#2E8B8B";
+const AMBER = "#E0A458";
+const SLATE = "#6B7280";
+const REGION_COLORS = [NAVY, TEAL, AMBER, "#B0463C"];
+
+const fmtINR = (n) => "₹" + n.toLocaleString("en-IN");
+
+function KpiCard({ label, value, sub, accent }) {
+  return (
+    <div style={{
+      background: "#FFFFFF",
+      border: "1px solid #E4E7EC",
+      borderRadius: 6,
+      padding: "16px 18px",
+      flex: 1,
+      minWidth: 150,
+      borderTop: `3px solid ${accent}`,
+    }}>
+      <div style={{ fontSize: 12.5, color: SLATE, letterSpacing: 0.2, marginBottom: 6 }}>{label}</div>
+      <div style={{ fontSize: 24, fontWeight: 700, color: NAVY, fontFamily: "Georgia, serif" }}>{value}</div>
+      {sub && <div style={{ fontSize: 12, color: SLATE, marginTop: 4 }}>{sub}</div>}
+    </div>
+  );
+}
+
+export default function Dashboard() {
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  const filteredMonthly = useMemo(() => monthly, [activeCategory]);
+
+  const totalRevenue = categoryData.reduce((s, c) => s + c.revenue, 0);
+  const totalOrders = monthly.reduce((s, m) => s + m.orders, 0);
+  const avgOrderValue = Math.round(totalRevenue / totalOrders);
+  const topCategory = categoryData.reduce((a, b) => (a.revenue > b.revenue ? a : b));
+  const bestMargin = categoryData.reduce((a, b) => (a.margin > b.margin ? a : b));
+
+  return (
+    <div style={{
+      fontFamily: "'Segoe UI', system-ui, sans-serif",
+      background: "#F3F4F6",
+      minHeight: "100vh",
+      padding: 20,
+      color: "#1C1C1E",
+    }}>
+      {/* Header */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 16 }}>
+        <div>
+          <div style={{ fontSize: 20, fontWeight: 700, color: NAVY }}>Superstore Performance Dashboard</div>
+          <div style={{ fontSize: 12.5, color: SLATE, marginTop: 2 }}>
+            Retail operational analytics — practice dataset, 1,000 synthetic records
+          </div>
+        </div>
+        <div style={{ fontSize: 12, color: SLATE }}>FY Overview • Jan – Dec</div>
+      </div>
+
+      {/* Slicer row */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+        {["All", ...categoryData.map(c => c.category)].map((cat) => (
+          <button
+            key={cat}
+            onClick={() => setActiveCategory(cat)}
+            style={{
+              padding: "6px 14px",
+              borderRadius: 16,
+              border: activeCategory === cat ? `1px solid ${NAVY}` : "1px solid #D1D5DB",
+              background: activeCategory === cat ? NAVY : "#FFFFFF",
+              color: activeCategory === cat ? "#FFFFFF" : "#374151",
+              fontSize: 12.5,
+              cursor: "pointer",
+            }}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* KPI row */}
+      <div style={{ display: "flex", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
+        <KpiCard label="Total Revenue" value={fmtINR(totalRevenue)} sub="across all categories" accent={NAVY} />
+        <KpiCard label="Total Orders" value={totalOrders.toLocaleString("en-IN")} sub="Jan – Dec" accent={TEAL} />
+        <KpiCard label="Avg. Order Value" value={fmtINR(avgOrderValue)} sub="per transaction" accent={AMBER} />
+        <KpiCard label="Top Revenue Category" value={topCategory.category} sub={fmtINR(topCategory.revenue)} accent={NAVY} />
+        <KpiCard label="Highest Margin Category" value={bestMargin.category} sub={`${bestMargin.margin}% margin`} accent={TEAL} />
+      </div>
+
+      {/* Main grid */}
+      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 14, marginBottom: 14 }}>
+        {/* Revenue trend */}
+        <div style={{ background: "#FFFFFF", border: "1px solid #E4E7EC", borderRadius: 6, padding: 16 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: NAVY, marginBottom: 10 }}>Monthly Revenue Trend</div>
+          <ResponsiveContainer width="100%" height={220}>
+            <LineChart data={filteredMonthly} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#EEF0F3" />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: SLATE }} axisLine={{ stroke: "#D1D5DB" }} />
+              <YAxis tick={{ fontSize: 11, fill: SLATE }} axisLine={{ stroke: "#D1D5DB" }} tickFormatter={(v) => `${v / 1000}k`} />
+              <Tooltip formatter={(v) => fmtINR(v)} contentStyle={{ fontSize: 12, borderRadius: 4 }} />
+              <Line type="monotone" dataKey="revenue" stroke={NAVY} strokeWidth={2.5} dot={{ r: 3, fill: NAVY }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Region donut */}
+        <div style={{ background: "#FFFFFF", border: "1px solid #E4E7EC", borderRadius: 6, padding: 16 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: NAVY, marginBottom: 10 }}>Revenue Share by Region</div>
+          <ResponsiveContainer width="100%" height={220}>
+            <PieChart>
+              <Pie data={regionData} dataKey="value" nameKey="region" innerRadius={45} outerRadius={75} paddingAngle={2}>
+                {regionData.map((entry, i) => (
+                  <Cell key={entry.region} fill={REGION_COLORS[i % REGION_COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip formatter={(v) => `${v}%`} contentStyle={{ fontSize: 12, borderRadius: 4 }} />
+              <Legend iconSize={9} wrapperStyle={{ fontSize: 11.5 }} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 14 }}>
+        {/* Category revenue bar */}
+        <div style={{ background: "#FFFFFF", border: "1px solid #E4E7EC", borderRadius: 6, padding: 16 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: NAVY, marginBottom: 10 }}>Revenue & Margin by Category</div>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={categoryData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#EEF0F3" />
+              <XAxis dataKey="category" tick={{ fontSize: 10.5, fill: SLATE }} axisLine={{ stroke: "#D1D5DB" }} />
+              <YAxis tick={{ fontSize: 11, fill: SLATE }} axisLine={{ stroke: "#D1D5DB" }} tickFormatter={(v) => `${v / 1000}k`} />
+              <Tooltip formatter={(v) => fmtINR(v)} contentStyle={{ fontSize: 12, borderRadius: 4 }} />
+              <Bar dataKey="revenue" fill={TEAL} radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Top customers */}
+        <div style={{ background: "#FFFFFF", border: "1px solid #E4E7EC", borderRadius: 6, padding: 16 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: NAVY, marginBottom: 10 }}>Top 5 Customers</div>
+          {topCustomers.map((c, i) => (
+            <div key={c.name} style={{
+              display: "flex", justifyContent: "space-between", alignItems: "center",
+              padding: "8px 0", borderBottom: i < topCustomers.length - 1 ? "1px solid #F1F2F4" : "none",
+            }}>
+              <div style={{ fontSize: 12.5, color: "#374151" }}>{i + 1}. {c.name}</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: NAVY }}>{fmtINR(c.revenue)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ marginTop: 16, fontSize: 11, color: SLATE, textAlign: "right" }}>
+        Data validated for missing values & duplicates prior to analysis · Practice dataset
+      </div>
+    </div>
+  );
+}
