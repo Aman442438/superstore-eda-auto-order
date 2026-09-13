@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Superstore Performance Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #F3F4F6;
+    margin: 0;
+    padding: 16px;
+    color: #1C1C1E;
+  }
+  .header { margin-bottom: 14px; }
+  .title { font-size: 19px; font-weight: 700; color: #1F3B57; }
+  .subtitle { font-size: 12px; color: #6B7280; margin-top: 2px; }
+  .slicers { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill {
+    padding: 6px 13px; border-radius: 16px; border: 1px solid #D1D5DB;
+    background: #fff; font-size: 12px; color: #374151;
+  }
+  .pill.active { background: #1F3B57; color: #fff; border-color: #1F3B57; }
+  .kpi-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .kpi-card {
+    background: #fff; border: 1px solid #E4E7EC; border-radius: 6px;
+    padding: 12px 14px; flex: 1; min-width: 140px; border-top: 3px solid #1F3B57;
+  }
+  .kpi-card.teal { border-top-color: #2E8B8B; }
+  .kpi-card.amber { border-top-color: #E0A458; }
+  .kpi-label { font-size: 11px; color: #6B7280; margin-bottom: 4px; }
+  .kpi-value { font-size: 19px; font-weight: 700; color: #1F3B57; }
+  .kpi-sub { font-size: 10.5px; color: #6B7280; margin-top: 3px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 760px) { .grid.two { grid-template-columns: 2fr 1fr; } }
+  .card {
+    background: #fff; border: 1px solid #E4E7EC; border-radius: 6px; padding: 14px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: #1F3B57; margin-bottom: 8px; }
+  .customer-row {
+    display: flex; justify-content: space-between; padding: 7px 0;
+    border-bottom: 1px solid #F1F2F4; font-size: 12.5px;
+  }
+  .customer-row:last-child { border-bottom: none; }
+  .customer-name { color: #374151; }
+  .customer-val { font-weight: 600; color: #1F3B57; }
+  .footer-note { text-align: right; font-size: 10.5px; color: #6B7280; margin-top: 12px; }
+  canvas { max-height: 230px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title">Superstore Performance Dashboard</div>
+  <div class="subtitle">Retail operational analytics — practice dataset, 1,000 synthetic records</div>
+</div>
+
+<div class="slicers">
+  <span class="pill active">All</span>
+  <span class="pill">Furniture</span>
+  <span class="pill">Electronics</span>
+  <span class="pill">Office Supplies</span>
+  <span class="pill">Clothing</span>
+  <span class="pill">Groceries</span>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Revenue</div>
+    <div class="kpi-value">₹10,17,500</div>
+    <div class="kpi-sub">across all categories</div>
+  </div>
+  <div class="kpi-card teal">
+    <div class="kpi-label">Total Orders</div>
+    <div class="kpi-value">2,046</div>
+    <div class="kpi-sub">Jan – Dec</div>
+  </div>
+  <div class="kpi-card amber">
+    <div class="kpi-label">Avg. Order Value</div>
+    <div class="kpi-value">₹497</div>
+    <div class="kpi-sub">per transaction</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Top Revenue Category</div>
+    <div class="kpi-value">Furniture</div>
+    <div class="kpi-sub">₹3,12,400</div>
+  </div>
+  <div class="kpi-card teal">
+    <div class="kpi-label">Highest Margin Category</div>
+    <div class="kpi-value">Electronics</div>
+    <div class="kpi-sub">27.6% margin</div>
+  </div>
+</div>
+
+<div class="grid two" style="margin-bottom:12px;">
+  <div class="card">
+    <div class="card-title">Monthly Revenue Trend</div>
+    <canvas id="trendChart"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-title">Revenue Share by Region</div>
+    <canvas id="regionChart"></canvas>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <div class="card-title">Revenue by Category</div>
+    <canvas id="categoryChart"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-title">Top 5 Customers</div>
+    <div class="customer-row"><span class="customer-name">1. R. Mehta Retail Group</span><span class="customer-val">₹18,240</span></div>
+    <div class="customer-row"><span class="customer-name">2. Skyline Traders</span><span class="customer-val">₹15,980</span></div>
+    <div class="customer-row"><span class="customer-name">3. Anand Wholesale Co.</span><span class="customer-val">₹14,310</span></div>
+    <div class="customer-row"><span class="customer-name">4. Metro Home Supplies</span><span class="customer-val">₹13,120</span></div>
+    <div class="customer-row"><span class="customer-name">5. Vista Enterprises</span><span class="customer-val">₹11,890</span></div>
+  </div>
+</div>
+
+<div class="footer-note">Data validated for missing values &amp; duplicates prior to analysis · Practice dataset</div>
+
+<script>
+const NAVY = '#1F3B57', TEAL = '#2E8B8B', AMBER = '#E0A458', RED = '#B0463C';
+
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [{
+      label: 'Revenue',
+      data: [61200,58900,67300,72100,69800,75600,81200,79400,86300,91500,97800,104200],
+      borderColor: NAVY, backgroundColor: NAVY, tension: 0.3, pointRadius: 3
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { ticks: { callback: v => (v/1000)+'k' } } }
+  }
+});
+
+new Chart(document.getElementById('regionChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['North','West','South','East'],
+    datasets: [{ data: [34,28,23,15], backgroundColor: [NAVY, TEAL, AMBER, RED] }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+});
+
+new Chart(document.getElementById('categoryChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Furniture','Electronics','Office Supplies','Clothing','Groceries'],
+    datasets: [{ label: 'Revenue', data: [312400,268900,198200,141700,96300], backgroundColor: TEAL }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { ticks: { callback: v => (v/1000)+'k' } } }
+  }
+});
+</script>
+
+</body>
+</html>
